@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Aircraft Tracker</title>
+
+  <link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet/dist/leaflet.css"
+/>
+  <style>
+    #map {
+      height: 600px;
+      width: 100%;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>Live Aircraft Tracker</h2>
+
+<div id="map"></div>
+<script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+const map = L.map('map').setView([28.61, 77.20], 11)
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 18
+}).addTo(map)
+
+// aircraft marker
+const aircraftMarker = L.marker([28.61,77.20]).addTo(map)
+
+const restrictedZoneGeoJSON = turf.polygon([
+    [
+            [
+              77.16813012600778,
+              28.64757476811667
+            ],
+            [
+              77.07522799944269,
+              28.665229358566336
+            ],
+            [
+              77.15096986059041,
+              28.620048449662946
+            ],
+            [
+              77.14091039465723,
+              28.602905774631665
+            ],
+            [
+              77.14031866136628,
+              28.582642643337053
+            ],
+            [
+              77.15747892678365,
+              28.577446339549795
+            ],
+            [
+              77.19179945761687,
+              28.57121043614417
+            ],
+            [
+              77.22552825515908,
+              28.58004452353464
+            ],
+            [
+              77.25511491967052,
+              28.599269089981817
+            ],
+            [
+              77.26872478534648,
+              28.622126159537018
+            ],
+            [
+              77.21842745567642,
+              28.643939630489214
+            ],
+            [
+              77.20955145632371,
+              28.65120977975549
+            ],
+            [
+              77.18055652510185,
+              28.663671720176282
+            ],
+            [
+              77.15156159388135,
+              28.620567880985945
+            ],
+            [
+              77.16813012600778,
+              28.64757476811667
+            ]
+          ]
+]);
+
+// restricted zone
+L.geoJSON(restrictedZoneGeoJSON, {
+  style: {
+    color: 'red',
+    fillColor: '#f03',
+    fillOpacity: 0.3,
+    weight: 2
+  }
+}).addTo(map);
+
+// websocket connection
+const socket = new WebSocket("ws://127.0.0.1:4000")
+socket.onmessage = function(event) {
+  const data = JSON.parse(event.data)
+  const lat = data.aircraft.lat
+  const lon = data.aircraft.lon
+  aircraftMarker.setLatLng([lat, lon])
+}
+
+</script>
+</body>
+</html>
